@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Ocorrências - AABB</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="style.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <img src="logo_aabb.png" alt="AABB" style="height: 40px; margin-right: 10px;">
+                    <span>AABB Ocorrências</span>
+                </div>
+                <nav class="nav" id="nav">
+                    <div class="user-info" id="userInfo" style="display: none;">
+                        <span id="userName"></span>
+                        <button class="btn btn-outline" id="menuToggle" onclick="toggleSidebar()" style="margin-right: 10px;">
+                            <i class="fas fa-bars"></i>
+                        </button>
+                        <button class="btn btn-outline" onclick="logout()">
+                            <i class="fas fa-sign-out-alt"></i> Sair
+                        </button>
+                    </div>
+                </nav>
+                <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-content">
+            <div class="sidebar-header">
+                <h3>Menu</h3>
+                <button class="sidebar-close" onclick="toggleSidebar()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#" class="sidebar-item active" onclick="showSection('dashboard')">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="sidebar-item" id="usersMenuItem" onclick="showSection('users')" style="display: none;">
+                    <i class="fas fa-users"></i>
+                    <span>Gerenciar Usuários</span>
+                </a>
+                <a href="#" class="sidebar-item" id="approvalsMenuItem" onclick="showSection('approvals')" style="display: none;">
+                    <i class="fas fa-user-check"></i>
+                    <span>Aprovar Usuários</span>
+                    <span class="pending-badge" id="pendingBadge" style="display: none;">0</span>
+                </a>
+                <a href="#" class="sidebar-item" id="exportMenuItem" onclick="showSection('export')" style="display: none;">
+                    <i class="fas fa-download"></i>
+                    <span>Exportar Dados</span>
+                </a>
+                <a href="#" class="sidebar-item" id="notificationsMenuItem" onclick="showSection('notifications')" style="display: none;">
+                    <i class="fas fa-bell"></i>
+                    <span>Notificações</span>
+                </a>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+    <!-- Main Content -->
+    <main class="main">
+        <!-- Login Form -->
+        <div class="auth-container" id="authContainer">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <h2>Acesso ao Sistema</h2>
+                    <p>Entre com suas credenciais para acessar o sistema de ocorrências</p>
+                </div>
+                
+                <form id="loginForm" class="auth-form">
+                    <div class="form-group">
+                        <label for="username">Usuário</label>
+                        <input type="text" id="username" name="username" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password">Senha</label>
+                        <input type="password" id="password" name="password" required>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-full">
+                        <i class="fas fa-sign-in-alt"></i> Entrar
+                    </button>
+                </form>
+                
+                <div class="auth-footer">
+                    <p>Não tem uma conta? <a href="#" onclick="showRegisterForm()">Registre-se</a></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Register Form -->
+        <div class="auth-container" id="registerContainer" style="display: none;">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <h2>Criar Conta</h2>
+                    <p>Preencha os dados para criar uma nova conta</p>
+                </div>
+                
+                <form id="registerForm" class="auth-form">
+                    <div class="form-group">
+                        <label for="regUsername">Usuário</label>
+                        <input type="text" id="regUsername" name="username" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="regEmail">Email</label>
+                        <input type="email" id="regEmail" name="email" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="regPassword">Senha</label>
+                        <input type="password" id="regPassword" name="password" required>
+                    </div>
+                    
+
+                    
+                    <button type="submit" class="btn btn-primary btn-full">
+                        <i class="fas fa-user-plus"></i> Criar Conta
+                    </button>
+                </form>
+                
+                <div class="auth-footer">
+                    <p>Já tem uma conta? <a href="#" onclick="showLoginForm()">Faça login</a></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard -->
+        <div class="dashboard" id="dashboard" style="display: none;">
+            <div class="container">
+                <!-- Dashboard Header -->
+                <div class="dashboard-header">
+                    <h1>Painel de Ocorrências</h1>
+                    <button class="btn btn-primary" onclick="showOcorrenciaForm()">
+                        <i class="fas fa-plus"></i> Nova Ocorrência
+                    </button>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="totalOcorrencias">0</h3>
+                            <p>Total de Ocorrências</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-calendar-day"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="ocorrenciasHoje">0</h3>
+                            <p>Hoje</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="minhasOcorrencias">0</h3>
+                            <p>Minhas Ocorrências</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="filters">
+                    <div class="filter-group">
+                        <input type="date" id="filterDate" class="filter-input" placeholder="Data">
+                        <input type="text" id="filterLocal" placeholder="Filtrar por local..." class="filter-input">
+                        <input type="text" id="filterAssociadoNome" placeholder="Nome do associado..." class="filter-input">
+                        <input type="text" id="filterAssociadoCodigo" placeholder="Código do associado..." class="filter-input">
+                        <input type="text" id="filterRegistradoPor" placeholder="Registrado por..." class="filter-input" style="display: none;">
+                        <button class="btn btn-outline" onclick="applyFilters()">
+                            <i class="fas fa-filter"></i> Filtrar
+                        </button>
+                        <button class="btn btn-outline" onclick="clearFilters()">
+                            <i class="fas fa-times"></i> Limpar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Ocorrências List -->
+                <div class="ocorrencias-container">
+                    <div class="section-header">
+                        <h2>Ocorrências Registradas</h2>
+                    </div>
+                    <div id="ocorrenciasList" class="ocorrencias-list">
+                        <!-- Ocorrências serão carregadas aqui -->
+                    </div>
+                    
+                    <!-- Pagination -->
+                    <div class="pagination" id="pagination">
+                        <!-- Paginação será carregada aqui -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal para Nova Ocorrência -->
+        <div class="modal" id="ocorrenciaModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="modalTitle">Nova Ocorrência</h3>
+                    <button class="modal-close" onclick="closeOcorrenciaModal()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                <form id="ocorrenciaForm" class="modal-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="dataOcorrencia">Data da Ocorrência *</label>
+                            <input type="date" id="dataOcorrencia" name="data_ocorrencia" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="horaOcorrencia">Hora da Ocorrência *</label>
+                            <input type="time" id="horaOcorrencia" name="hora_ocorrencia" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="localOcorrencia">Local *</label>
+                        <input type="text" id="localOcorrencia" name="local" placeholder="Ex: Piscina, Quadra de Tênis, Restaurante..." required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="associadoNome">Nome do Associado</label>
+                            <input type="text" id="associadoNome" name="associado_nome" placeholder="Nome completo (opcional)">
+                        </div>
+                        <div class="form-group">
+                            <label for="associadoCodigo">Código do Associado</label>
+                            <input type="text" id="associadoCodigo" name="associado_codigo" placeholder="Código (opcional)">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="descricaoOcorrencia">Descrição da Ocorrência *</label>
+                        <textarea id="descricaoOcorrencia" name="descricao" rows="4" placeholder="Descreva detalhadamente o que aconteceu..." required></textarea>
+                    </div>
+                    
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-outline" onclick="closeOcorrenciaModal()">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Salvar Ocorrência
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Seção de Gerenciamento de Usuários -->
+        <div class="users-section" id="usersSection" style="display: none;">
+            <div class="container">
+                <!-- Header da seção de usuários -->
+                <div class="dashboard-header">
+                    <h1>Gerenciamento de Usuários</h1>
+                </div>
+
+                <!-- Stats Cards de Usuários -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="totalUsuarios">0</h3>
+                            <p>Total de Usuários</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-user-shield"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="usuariosMaster">0</h3>
+                            <p>Usuários Master</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="usuariosComuns">0</h3>
+                            <p>Usuários Comuns</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filtros de Usuários -->
+                <div class="filters">
+                    <div class="filter-group">
+                        <input type="text" id="searchUsers" placeholder="Buscar por nome ou email..." class="filter-input">
+                        <button class="btn btn-outline" onclick="searchUsers()">
+                            <i class="fas fa-search"></i> Buscar
+                        </button>
+                        <button class="btn btn-outline" onclick="clearUserSearch()">
+                            <i class="fas fa-times"></i> Limpar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Lista de Usuários -->
+                <div class="users-container">
+                    <div class="section-header">
+                        <h2>Usuários do Sistema</h2>
+                    </div>
+                    <div id="usersList" class="users-list">
+                        <!-- Usuários serão carregados aqui -->
+                    </div>
+                    
+                    <!-- Pagination de Usuários -->
+                    <div class="pagination" id="usersPagination">
+                        <!-- Paginação será carregada aqui -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Seção de Exportação de Dados -->
+        <div class="export-section" id="exportSection" style="display: none;">
+            <div class="container">
+                <!-- Header da seção de exportação -->
+                <div class="dashboard-header">
+                    <h1>Exportação de Dados</h1>
+                    <p>Exporte ocorrências filtradas para análise externa</p>
+                </div>
+
+                <!-- Filtros para Exportação -->
+                <div class="export-filters">
+                    <div class="section-header">
+                        <h2>Filtros de Exportação</h2>
+                        <p>Configure os filtros para selecionar quais ocorrências exportar</p>
+                    </div>
+                    
+                    <div class="filters">
+                        <div class="filter-row">
+                            <div class="filter-group">
+                                <label for="exportDataOcorrencia">Data da Ocorrência</label>
+                                <input type="date" id="exportDataOcorrencia" class="filter-input">
+                            </div>
+                            <div class="filter-group">
+                                <label for="exportLocal">Local</label>
+                                <input type="text" id="exportLocal" placeholder="Digite o local..." class="filter-input">
+                            </div>
+                        </div>
+                        
+                        <div class="filter-row">
+                            <div class="filter-group">
+                                <label for="exportAssociadoNome">Nome do Associado</label>
+                                <input type="text" id="exportAssociadoNome" placeholder="Digite o nome..." class="filter-input">
+                            </div>
+                            <div class="filter-group">
+                                <label for="exportAssociadoCodigo">Código do Associado</label>
+                                <input type="text" id="exportAssociadoCodigo" placeholder="Digite o código..." class="filter-input">
+                            </div>
+                        </div>
+                        
+                        <div class="filter-row" id="exportFilterRegistradoPor" style="display: none;">
+                            <div class="filter-group">
+                                <label for="exportRegistradoPor">Registrado Por</label>
+                                <input type="text" id="exportRegistradoPor" placeholder="Digite o nome do usuário..." class="filter-input">
+                            </div>
+                        </div>
+                        
+                        <div class="filter-actions">
+                            <button class="btn btn-outline" onclick="previewExport()">
+                                <i class="fas fa-eye"></i> Visualizar Preview
+                            </button>
+                            <button class="btn btn-outline" onclick="clearExportFilters()">
+                                <i class="fas fa-times"></i> Limpar Filtros
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Preview dos Dados -->
+                <div class="export-preview" id="exportPreview" style="display: none;">
+                    <div class="section-header">
+                        <h3>Preview da Exportação</h3>
+                        <div class="preview-stats">
+                            <span class="stat-badge" id="previewTotal">0 registros</span>
+                        </div>
+                    </div>
+                    
+                    <div class="preview-table" id="previewTable">
+                        <!-- Preview será carregado aqui -->
+                    </div>
+                    
+                    <div class="export-actions">
+                        <button class="btn btn-primary" onclick="exportData('csv')">
+                            <i class="fas fa-file-csv"></i> Exportar CSV
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Seção de Notificações -->
+        <div class="notifications-section" id="notificationsSection" style="display: none;">
+            <div class="container">
+                <!-- Header da seção de notificações -->
+                <div class="dashboard-header">
+                    <h1>Sistema de Notificações</h1>
+                    <p>Monitore associados com limite de ocorrências</p>
+                </div>
+
+                <!-- Configurações de Limite -->
+                <div class="limit-config">
+                    <div class="section-header">
+                        <h2>Verificação Manual de Limites</h2>
+                    </div>
+                    
+                    <div class="config-row">
+                        <div class="config-group">
+                            <label for="limitOcorrencias">Limite de Ocorrências</label>
+                            <input type="number" id="limitOcorrencias" value="4" min="1" max="20" class="config-input">
+                        </div>
+                        <div class="config-group">
+                            <label for="periodoDias">Período (dias)</label>
+                            <input type="number" id="periodoDias" value="30" min="1" max="365" class="config-input">
+                        </div>
+                        <div class="config-group">
+                            <button class="btn btn-primary" onclick="checkLimits()">
+                                <i class="fas fa-search"></i> Verificar Limites
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Configurações de Notificação Automática -->
+                <div class="auto-notification-config">
+                    <div class="section-header">
+                        <h2>Notificações Automáticas por E-mail</h2>
+                        <p>Configure e teste o envio automático de notificações</p>
+                    </div>
+                    
+                    <div class="auto-config-content">
+                        <div class="config-row">
+                            <div class="config-group">
+                                <label for="autoLimitOcorrencias">Limite para Notificação</label>
+                                <input type="number" id="autoLimitOcorrencias" value="4" min="1" max="20" class="config-input">
+                            </div>
+                            <div class="config-group">
+                                <label for="autoPeriodoDias">Período (dias)</label>
+                                <input type="number" id="autoPeriodoDias" value="30" min="1" max="365" class="config-input">
+                            </div>
+                        </div>
+                        
+                        <div class="config-row">
+                            <div class="config-group">
+                                <label for="emailTeste">E-mail para Teste</label>
+                                <input type="email" id="emailTeste" placeholder="seu@email.com" class="config-input">
+                            </div>
+                        </div>
+                        
+                        <div class="auto-actions">
+                            <button class="btn btn-outline" onclick="testEmail()">
+                                <i class="fas fa-envelope"></i> Testar E-mail
+                            </button>
+                            <button class="btn btn-primary" onclick="sendNotificationNow()">
+                                <i class="fas fa-paper-plane"></i> Enviar Notificação Agora
+                            </button>
+                        </div>
+                        
+                        <div class="auto-info" id="autoInfo" style="display: none;">
+                            <!-- Informações sobre automação serão carregadas aqui -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Estatísticas de Notificações -->
+                <div class="notification-stats" id="notificationStats" style="display: none;">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3 id="totalAssociadosLimite">0</h3>
+                                <p>Associados no Limite</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-calendar-alt"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3 id="totalOcorrenciasPeriodo">0</h3>
+                                <p>Ocorrências no Período</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3 id="totalAssociadosUnicos">0</h3>
+                                <p>Associados Únicos</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lista de Associados no Limite -->
+                <div class="limits-container" id="limitsContainer" style="display: none;">
+                    <div class="section-header">
+                        <h2>Associados que Atingiram o Limite</h2>
+                    </div>
+                    <div id="limitsList" class="limits-list">
+                        <!-- Lista será carregada aqui -->
+                    </div>
+                </div>
+            </div>        </div>
+
+        <!-- Seção de Aprovação de Usuários -->
+        <div class="section" id="approvalsSection" style="display: none;">
+            <div class="section-header">
+                <h1>Aprovação de Usuários</h1>
+                <p>Gerencie solicitações de registro pendentes</p>
+            </div>
+
+            <!-- Estatísticas de Aprovação -->
+            <div class="approval-stats" id="approvalStats">
+                <!-- Estatísticas serão carregadas aqui -->
+            </div>
+
+            <!-- Lista de Usuários Pendentes -->
+            <div class="pending-users-container">
+                <div class="section-header">
+                    <h2>Usuários Pendentes de Aprovação</h2>
+                    <button class="btn btn-outline" onclick="loadPendingUsers()">
+                        <i class="fas fa-sync-alt"></i> Atualizar
+                    </button>
+                </div>
+                
+                <div class="pending-users-list" id="pendingUsersList">
+                    <!-- Lista de usuários pendentes será carregada aqui -->
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Carregando...</p>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
